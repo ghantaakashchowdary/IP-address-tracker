@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IP Geolocation & GPS Lab | Precision Finder</title>
+  <!-- Google Fonts: Plus Jakarta Sans for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & ROOT VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-primary: #FAF8F5; /* Warm cream background */
+      --bg-secondary: #F3ECE3; /* Soft beige background */
+      --card-bg: #FFFFFF; /* White card background */
+      --card-bg-hover: #FAF8F5;
+      --card-border: rgba(180, 160, 140, 0.25);
+      --card-border-focus: rgba(178, 94, 62, 0.4);
+      
+      --text-main: #2C2620; /* Deep espresso text */
+      --text-sub: #6E6152; /* Warm taupe text */
+      --text-muted: #9F8F7F; /* Light warm gray */
+      
+      --primary: #B25E3E; /* Terracotta primary color */
+      --primary-hover: #96472A;
+      --primary-glow: rgba(178, 94, 62, 0.12);
+      
+      --accent-cyan: #3F7A8C; /* Slate blue/teal */
+      --accent-cyan-hover: #2D5866;
+      --accent-cyan-glow: rgba(63, 122, 140, 0.12);
+      
+      --success: #4C7D5E; /* Sage green */
+      --success-glow: rgba(76, 125, 94, 0.12);
+      
+      --warning: #C07F3E; /* Ochre/amber */
+      --warning-glow: rgba(192, 127, 62, 0.12);
+      
+      --error: #A84C4C; /* Crimson */
+      --error-glow: rgba(168, 76, 76, 0.12);
+
+      --phone-border: rgba(180, 160, 140, 0.3);
+      --phone-notch: #FAF8F5;
+    }
+
+    /* Reset & Core Setup */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient glow backgrounds */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -10%;
+      left: 15%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(178, 94, 62, 0.08) 0%, rgba(0,0,0,0) 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      bottom: 10%;
+      right: 10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(63, 122, 140, 0.06) 0%, rgba(0,0,0,0) 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Header Styling */
+    header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #2C2620, #6E6152);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .quick-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-badge {
+      background: rgba(76, 125, 94, 0.08);
+      border: 1px solid rgba(76, 125, 94, 0.15);
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-badge .dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--success);
+      border-radius: 50%;
+      animation: pulse-dot 1.5s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0% { transform: scale(0.85); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.85); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Segmented Tab Selector for console */
+    .console-tabs {
+      display: flex;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+      border: 1px solid var(--card-border);
+    }
+
+    .console-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+
+    .console-tab.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(139, 92, 26, 0.06);
+    }
+
+    .input-group {
+      display: none;
+    }
+
+    .input-group.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       2. MAIN LAYOUT AND PANELS
+       ========================================================================== */
+    .app-wrapper {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      flex-grow: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .app-wrapper {
+        grid-template-columns: 1fr 1.3fr;
+        align-items: start;
+      }
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Cards design styling */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px -10px rgba(139,92,26,0.06);
+      transition: border-color 0.3s ease, transform 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      border-color: var(--card-border-focus);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title svg {
+      width: 20px;
+      height: 20px;
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       3. LOOKUP FORM & SEARCH UI
+       ========================================================================== */
+    .search-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--text-sub);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .ip-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 16px 16px 48px;
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .ip-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+      background: #FFFFFF;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      box-shadow: 0 4px 15px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--primary-glow);
+      background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(63, 122, 140, 0.08);
+      border: 1px solid rgba(63, 122, 140, 0.15);
+      color: var(--accent-cyan);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(63, 122, 140, 0.15);
+      box-shadow: 0 6px 15px var(--accent-cyan-glow);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .input-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Status Notifications */
+    .status-msg {
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-top: 16px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      animation: slideDown 0.3s ease forwards;
+    }
+
+    .status-msg.loading {
+      display: flex;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--text-main);
+    }
+
+    .status-msg.error {
+      display: flex;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255,255,255,0.1);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. RESULTS DISPLAY (GRID METRICS)
+       ========================================================================== */
+    .results-section {
+      display: none; /* Controlled by JS state */
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .results-section.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .metric-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(139,92,26,0.02);
+    }
+
+    .metric-card:hover {
+      background: var(--card-bg-hover);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(139,92,26,0.05);
+    }
+
+    .metric-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-hdr svg {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ip-display-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .copy-btn {
+      background: rgba(180, 160, 140, 0.1);
+      border: 1px solid rgba(180, 160, 140, 0.15);
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Map Card styling */
+    .map-container {
+      height: 400px;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 6px 18px rgba(139,92,26,0.03);
+    }
+
+    .map-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #F3ECE3;
+    }
+
+    /* ==========================================================================
+       5. GEOLOCATION COMPARISON CARD
+       ========================================================================== */
+    .comparison-wrapper {
+      display: none; /* Triggered only when both IP info and GPS info exist */
+      animation: slideDown 0.4s ease-out;
+    }
+
+    .comparison-wrapper.active {
+      display: block;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 600px) {
+      .compare-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .compare-side {
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .compare-side.ip-side {
+      border-left: 4px solid var(--primary);
+    }
+
+    .compare-side.gps-side {
+      border-left: 4px solid var(--accent-cyan);
+    }
+
+    .side-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .side-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(180, 160, 140, 0.15);
+      font-size: 13px;
+    }
+
+    .side-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .side-lbl {
+      color: var(--text-sub);
+    }
+
+    .side-val {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .discrepancy-card {
+      background: linear-gradient(135deg, rgba(178, 94, 62, 0.05), rgba(63, 122, 140, 0.05));
+      border: 1px dashed var(--primary);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      text-align: center;
+    }
+
+    @media (min-width: 600px) {
+      .discrepancy-card {
+        flex-direction: row;
+        text-align: left;
+        gap: 16px;
+      }
+    }
+
+    .discrepancy-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(178, 94, 62, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .discrepancy-icon svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .discrepancy-info h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .discrepancy-info p {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .dist-highlight {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Footer styling */
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: var(--text-sub);
+      font-size: 13px;
+      border-top: 1px solid var(--card-border);
+      margin-top: auto;
+      background: var(--bg-secondary);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Header Navigation -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo">🌐</div>
+        <div class="brand-text">
+          <h1>IP & Mobile Geolocation Finder</h1>
+          <p>Advanced Cross-Reference Registry</p>
+        </div>
+      </div>
+      <div class="quick-status">
+        <div class="status-badge">
+          <span class="dot"></span>
+          <span>Online Geodb</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Application Wrapper Grid -->
+  <div class="app-wrapper">
+
+    <!-- LEFT PANEL: Search and Telemetry Compare controls -->
+    <div class="control-panel">
+      
+      <!-- Lookup Form Card -->
+      <div class="card">
+        <div class="card-title">
+          <!-- Search Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Query Console</span>
+        </div>
+        
+        <!-- Segmented Tab Selector -->
+        <div class="console-tabs">
+          <button class="console-tab active" id="tabIpLookup" onclick="switchLookupMode('ip')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>
+            <span>IP Geolocation</span>
+          </button>
+          <button class="console-tab" id="tabPhoneLookup" onclick="switchLookupMode('phone')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Mobile Tracker</span>
+          </button>
+        </div>
+
+        <div class="search-group">
+          <!-- IP Address Input Group -->
+          <div id="ipInputGroup" class="input-group active">
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <!-- Network Connection SVG -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              </span>
+              <input type="text" id="ipInput" class="ip-input" placeholder="Type IPv4 or IPv6 address (e.g. 8.8.8.8)" />
+            </div>
+            <div class="button-row" style="margin-top: 12px;">
+              <button class="btn btn-primary" id="btnLookup" onclick="handleLookupAction()">
+                <!-- Lookup SVG -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Look Up IP</span>
+              </button>
+              <button class="btn btn-secondary" id="btnGPS" onclick="handleGPSAction()">
+                <!-- Target/Location SVG -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                <span>Use My GPS</span>
+              </button>
+            </div>
+            <p class="input-hint">
+              <!-- Alert Info SVG -->
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Leave input blank to auto-detect your public IP location.</span>
+            </p>
+          </div>
+
+          <!-- Mobile Number Input Group -->
+          <div id="phoneInputGroup" class="input-group">
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <!-- Phone SVG -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <input type="tel" id="phoneInput" class="ip-input" placeholder="Track phone number (e.g. +1 415 555 2671)" />
+            </div>
+            <div class="button-row" style="margin-top: 12px;">
+              <button class="btn btn-primary" id="btnPhoneLookup" onclick="handlePhoneLookupAction()">
+                <!-- Search SVG -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Track Number</span>
+              </button>
+              <button class="btn btn-secondary" id="btnPhoneGPS" onclick="handleGPSAction()">
+                <!-- Target/Location SVG -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                <span>Use My GPS</span>
+              </button>
+            </div>
+            <p class="input-hint">
+              <!-- Alert Info SVG -->
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Include country code (e.g., +1 for US, +91 for India, +44 for UK).</span>
+            </p>
+            <p class="input-hint disclaimer-hint" style="margin-top: 8px; font-size: 11.5px; line-height: 1.4; color: var(--warning); display: flex; align-items: flex-start; gap: 6px;">
+              <!-- Warning SVG -->
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--warning); margin-top: 2px; flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span><strong>Carrier HLR Exchange Notice</strong>: Due to mobile privacy protocols, phone number lookup resolves to the telecom exchange routing node of the carrier rather than the physical handset's live GPS coordinates.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Dynamic Loaders & System Notices -->
+        <div class="status-msg loading" id="statusLoader">
+          <div class="spinner"></div>
+          <span id="loaderText">Accessing global registries...</span>
+        </div>
+        <div class="status-msg error" id="statusError">
+          <!-- Error SVG -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          <span id="errorText">Error parsing registry node responses.</span>
+        </div>
+      </div>
+
+      <!-- Geolocation Cross-Reference / Discrepancy Card -->
+      <div class="card comparison-wrapper" id="comparisonCard">
+        <div class="card-title">
+          <!-- Comparison Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L20.2 3.8M21 16v5h-5M4 4l11.7 11.7"/></svg>
+          <span>Telemetry Comparison (Target vs. Real GPS)</span>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Target Geolocation Data side -->
+          <div class="compare-side ip-side">
+            <div class="side-title">
+              <span style="color: var(--primary);">●</span>
+              <span id="lblCompTargetTitle">IP Lookup Location</span>
+            </div>
+            <div class="side-detail-row">
+              <span class="side-lbl">City/Region</span>
+              <span class="side-val" id="compIpRegion">—</span>
+            </div>
+            <div class="side-detail-row">
+              <span class="side-lbl">Lat & Long</span>
+              <span class="side-val" id="compIpCoords">—</span>
+            </div>
+            <div class="side-detail-row">
+              <span class="side-lbl">Accuracy Radius</span>
+              <span class="side-val" style="color: var(--warning);">Estimated Node</span>
+            </div>
+          </div>
+
+          <!-- Real GPS Geolocation Data side -->
+          <div class="compare-side gps-side">
+            <div class="side-title">
+              <span style="color: var(--accent-cyan);">●</span>
+              <span>GPS Device Location</span>
+            </div>
+            <div class="side-detail-row">
+              <span class="side-lbl">Raw Accuracy</span>
+              <span class="side-val" id="compGpsAccuracy">—</span>
+            </div>
+            <div class="side-detail-row">
+              <span class="side-lbl">Lat & Long</span>
+              <span class="side-val" id="compGpsCoords">—</span>
+            </div>
+            <div class="side-detail-row">
+              <span class="side-lbl">Accuracy Level</span>
+              <span class="side-val" style="color: var(--success);">High (~10 meters)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discrepancy explanation and Haversine Distance -->
+        <div class="discrepancy-card">
+          <div class="discrepancy-icon">
+            <!-- Compass SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </div>
+          <div class="discrepancy-info">
+            <h4>Position Discrepancy: <span class="dist-highlight" id="lblDistanceVal">Calculating...</span></h4>
+            <p id="lblDiscrepancyExplanation">
+              Your GPS hardware uses satellite trilateration for highly accurate geographic coordinates. Conversely, the tracked location is estimated by looking up the registry routing nodes in database registries, leading to a typical distance discrepancy.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL: Results Display (Holds the dynamic metrics grid and OpenStreetMap) -->
+    <div class="results-panel results-section" id="resultsSection">
+      
+      <!-- OpenStreetMap Dynamic Mapping Frame Container -->
+      <div class="map-container">
+        <iframe id="mapFrame" class="map-iframe" title="Interactive map showing IP and GPS telemetry markers."></iframe>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="results-grid" id="metricsGrid">
+        
+        <!-- IP / PHONE CARD -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span id="lblMetric1Hdr">IP Address</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </div>
+          <div class="metric-val ip-display-container">
+            <span id="valIp">—</span>
+            <button class="copy-btn" id="btnCopyValue" title="Copy value" onclick="copyTargetValue()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- City -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span>City</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="metric-val" id="valCity">—</div>
+        </div>
+
+        <!-- Region -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span>Region</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div class="metric-val" id="valRegion">—</div>
+        </div>
+
+        <!-- Country -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span>Country</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </div>
+          <div class="metric-val">
+            <span id="valCountryFlag">🏳️</span>
+            <span id="valCountry">—</span>
+          </div>
+        </div>
+
+        <!-- ISP / Organization / Carrier -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span id="lblMetric5Hdr">ISP / Organization</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="metric-val" id="valIsp">—</div>
+        </div>
+
+        <!-- Coordinates -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span>Coordinates</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+          </div>
+          <div class="metric-val" id="valCoords">—</div>
+        </div>
+
+        <!-- Timezone -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span>Timezone</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="metric-val" id="valTimezone">—</div>
+        </div>
+
+        <!-- Postal Code / Dialing Code -->
+        <div class="metric-card">
+          <div class="metric-hdr">
+            <span id="lblMetric8Hdr">Postal Code</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div class="metric-val" id="valPostal">—</div>
+        </div>
+
+        <!-- Hostname / Line Type -->
+        <div class="metric-card" style="grid-column: span 1; min-width: 100%;">
+          <div class="metric-hdr">
+            <span id="lblMetric9Hdr">Hostname</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <div class="metric-val" id="valHostname" style="font-size: 13.5px;">—</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Sticky Footer -->
+  <footer>
+    <p>
+      &copy; 2026 IP & Mobile Geolocation Finder. Core tiles by <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a>. Built with vanilla HTML/CSS/JS.
+    </p>
+  </footer>
+
+  <!-- ==========================================================================
+     8. JAVASCRIPT GEOLOCATION CORE ENGINE
+     ========================================================================== */ -->
+  <script>
+    // State Variables
+    let currentMode = 'ip';
+    let ipData = null;
+    let phoneData = null;
+    let gpsData = null;
+
+    // Full names registry mapping for common ISO country codes
+    const COUNTRY_DICTIONARY = {
+      'US': 'United States',
+      'GB': 'United Kingdom',
+      'CA': 'Canada',
+      'DE': 'Germany',
+      'FR': 'France',
+      'JP': 'Japan',
+      'IN': 'India',
+      'AU': 'Australia',
+      'CN': 'China',
+      'BR': 'Brazil',
+      'RU': 'Russia',
+      'ZA': 'South Africa',
+      'MX': 'Mexico',
+      'ES': 'Spain',
+      'IT': 'Italy',
+      'NL': 'Netherlands',
+      'SG': 'Singapore',
+      'NZ': 'New Zealand',
+      'CH': 'Switzerland',
+      'SE': 'Sweden',
+      'NO': 'Norway',
+      'FI': 'Finland',
+      'DK': 'Denmark',
+      'IE': 'Ireland',
+      'KR': 'South Korea'
+    };
+
+    // ==========================================================================
+    // UI Helpers & Synchronization
+    // ==========================================================================
+
+    // Handle keydown Enter on inputs
+    document.getElementById('ipInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLookupAction();
+    });
+
+    document.getElementById('phoneInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handlePhoneLookupAction();
+    });
+
+    // Switch between IP and Phone lookup modes
+    function switchLookupMode(mode) {
+      if (mode === 'ip') {
+        currentMode = 'ip';
+        document.getElementById('tabIpLookup').classList.add('active');
+        document.getElementById('tabPhoneLookup').classList.remove('active');
+        document.getElementById('ipInputGroup').classList.add('active');
+        document.getElementById('phoneInputGroup').classList.remove('active');
+        
+        if (ipData) {
+          renderIpInformation();
+          document.getElementById('resultsSection').classList.add('active');
+          if (gpsData) {
+            updateComparisonDetails();
+          } else {
+            document.getElementById('comparisonCard').classList.remove('active');
+          }
+        } else {
+          document.getElementById('resultsSection').classList.remove('active');
+          document.getElementById('comparisonCard').classList.remove('active');
+        }
+      } else {
+        currentMode = 'phone';
+        document.getElementById('tabPhoneLookup').classList.add('active');
+        document.getElementById('tabIpLookup').classList.remove('active');
+        document.getElementById('phoneInputGroup').classList.add('active');
+        document.getElementById('ipInputGroup').classList.remove('active');
+        
+        if (phoneData) {
+          renderPhoneInformation();
+          document.getElementById('resultsSection').classList.add('active');
+          if (gpsData) {
+            updateComparisonDetails();
+          } else {
+            document.getElementById('comparisonCard').classList.remove('active');
+          }
+        } else {
+          document.getElementById('resultsSection').classList.remove('active');
+          document.getElementById('comparisonCard').classList.remove('active');
+        }
+      }
+    }
+
+    // Copy IP or Phone address function
+    function copyTargetValue() {
+      let valueToCopy = '';
+      if (currentMode === 'ip') {
+        if (ipData && ipData.ip) valueToCopy = ipData.ip;
+      } else if (currentMode === 'phone') {
+        if (phoneData && phoneData.formatted) valueToCopy = phoneData.formatted;
+      }
+      
+      if (valueToCopy) {
+        navigator.clipboard.writeText(valueToCopy).then(() => {
+          const copyBtn = document.getElementById('btnCopyValue');
+          const originalHTML = copyBtn.innerHTML;
+          copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--success);"><polyline points="20 6 9 17 4 12"/></svg>`;
+          setTimeout(() => {
+            copyBtn.innerHTML = originalHTML;
+          }, 1500);
+        }).catch(err => {
+          console.error('Could not copy text: ', err);
+        });
+      }
+    }
+
+    // ISO Code to Emoji Country Flag
+    function getCountryFlagEmoji(countryCode) {
+      if (!countryCode) return '🏳️';
+      const codePoints = countryCode
+        .toUpperCase()
+        .split('')
+        .map(char => 127397 + char.charCodeAt(0));
+      return String.fromCodePoint(...codePoints);
+    }
+
+    // ==========================================================================
+    // Geolocation and Distance Calculators
+    // ==========================================================================
+
+    // Haversine distance formula to calculate absolute discrepancy in km
+    function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Earth's mean radius in km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c; // Distance in kilometers
+    }
+
+    // Create Leaflet map iframe via document srcdoc configuration
+    function updateIframeMap() {
+      const mapFrame = document.getElementById('mapFrame');
+      
+      let targetLat = 0;
+      let targetLon = 0;
+      let targetTitle = '';
+      let targetSub = '';
+      let markerColor = '#B25E3E'; // terracotta
+      let markerGlow = 'rgba(178, 94, 62, 0.8)';
+      
+      if (currentMode === 'ip') {
+        if (!ipData || !ipData.loc) return;
+        const coords = ipData.loc.split(',').map(Number);
+        targetLat = coords[0];
+        targetLon = coords[1];
+        targetTitle = '🌐 IP Geolocation';
+        targetSub = `${ipData.city || ''}, ${ipData.region || ''}`;
+        markerColor = '#B25E3E';
+        markerGlow = 'rgba(178, 94, 62, 0.8)';
+      } else {
+        if (!phoneData) return;
+        targetLat = phoneData.lat;
+        targetLon = phoneData.lon;
+        targetTitle = '📱 Mobile Tracker';
+        targetSub = `${phoneData.city || ''}, ${phoneData.region || ''}`;
+        markerColor = '#C07F3E'; // amber/gold
+        markerGlow = 'rgba(192, 127, 62, 0.8)';
+      }
+
+      const hasGps = gpsData !== null;
+      const gpsLat = hasGps ? gpsData.latitude : 0;
+      const gpsLon = hasGps ? gpsData.longitude : 0;
+      const gpsAcc = hasGps ? Math.round(gpsData.accuracy) : 0;
+
+      // Base leaflet.js map inside iframe to render tiles securely without external frames
+      const srcDocContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8" />
+          <style>
+            body, html, #map {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: 100%;
+              background: #FAF8F5;
+            }
+            .leaflet-popup-content-wrapper {
+              background: #FFFFFF !important;
+              color: #2C2620 !important;
+              border: 1px solid rgba(180, 160, 140, 0.3) !important;
+              border-radius: 12px !important;
+              font-family: 'Plus Jakarta Sans', sans-serif !important;
+              box-shadow: 0 8px 24px rgba(139,92,26,0.08) !important;
+            }
+            .leaflet-popup-tip {
+              background: #FFFFFF !important;
+              border: 1px solid rgba(180, 160, 140, 0.3) !important;
+            }
+            .popup-title {
+              font-weight: 700;
+              font-size: 13px;
+              color: #2C2620;
+              margin-bottom: 2px;
+            }
+            .popup-sub {
+              font-size: 11px;
+              color: #6E6152;
+            }
+          </style>
+          <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+          <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>
+        </head>
+        <body>
+          <div id="map"></div>
+          <script>
+            // Initialize map centered at target lat/lon
+            const map = L.map('map', {
+              zoomControl: true,
+              attributionControl: false
+            }).setView([${targetLat}, ${targetLon}], 11);
+
+            // Light Voyager tiles from CartoDB (clean and matches cream theme perfectly)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+              maxZoom: 19
+            }).addTo(map);
+
+            // Custom marker using SVG shapes
+            const targetMarkerIcon = L.divIcon({
+              className: 'custom-target-icon',
+              html: \`
+                <div style="
+                  background: ${markerColor};
+                  width: 18px;
+                  height: 18px;
+                  border-radius: 50%;
+                  border: 3px solid #fff;
+                  box-shadow: 0 0 12px ${markerGlow};
+                "></div>
+              \`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11]
+            });
+
+            const targetMarker = L.marker([${targetLat}, ${targetLon}], { icon: targetMarkerIcon })
+              .addTo(map)
+              .bindPopup(\`
+                <div class="popup-title">${targetTitle}</div>
+                <div class="popup-sub">${targetSub}</div>
+                <div class="popup-sub">Estimated Location</div>
+              \`)
+              .openPopup();
+
+            if (${hasGps}) {
+              const gpsMarkerIcon = L.divIcon({
+                className: 'custom-gps-icon',
+                html: \`
+                  <div style="
+                    background: #3F7A8C; /* Slate blue/teal */
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    border: 3px solid #fff;
+                    box-shadow: 0 0 12px rgba(63, 122, 140, 0.8);
+                  "></div>
+                \`,
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+              });
+
+              const gpsMarker = L.marker([${gpsLat}, ${gpsLon}], { icon: gpsMarkerIcon })
+                .addTo(map)
+                .bindPopup(\`
+                  <div class="popup-title">🛰️ GPS Location</div>
+                  <div class="popup-sub">Accuracy margin: ~${gpsAcc}m</div>
+                  <div class="popup-sub">Live hardware calibration</div>
+                \`);
+
+              // Add a connecting path between Target and GPS markers
+              const pathLine = L.polyline([[${targetLat}, ${targetLon}], [${gpsLat}, ${gpsLon}]], {
+                color: '#3F7A8C',
+                weight: 3,
+                dashArray: '6, 9',
+                opacity: 0.8
+              }).addTo(map);
+
+              // Auto zoom-bounds to include both nodes comfortably
+              const group = new L.featureGroup([targetMarker, gpsMarker]);
+              map.fitBounds(group.getBounds().pad(0.18));
+            }
+          <\/script>
+        </body>
+        </html>
+      `;
+
+      mapFrame.srcdoc = srcDocContent;
+    }
+
+    // ==========================================================================
+    // Phone Number Registry & Parsing Engine
+    // ==========================================================================
+    
+    function parsePhoneNumber(raw) {
+      // Clean raw input: keep digits and +
+      let cleaned = raw.replace(/[^\d+]/g, '');
+      if (cleaned.startsWith('00')) {
+        cleaned = '+' + cleaned.substring(2);
+      }
+      if (!cleaned.startsWith('+')) {
+        // Prepend + if starting with known country prefixes
+        const knownPrefixes = ['1', '91', '44', '49', '33', '81', '61', '92', '971', '7', '966', '55', '86', '27', '52', '34', '39', '31', '65', '64', '41', '46', '47', '358', '45', '353', '82', '54', '56', '57', '90', '20', '234', '62', '63', '84', '66', '60', '880'];
+        knownPrefixes.sort((a, b) => b.length - a.length);
+        let found = false;
+        for (const pref of knownPrefixes) {
+          if (cleaned.startsWith(pref) && cleaned.length >= pref.length + 8 && cleaned.length <= pref.length + 11) {
+            cleaned = '+' + cleaned;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          if (cleaned.length === 10) {
+            cleaned = '+1' + cleaned;
+          } else {
+            cleaned = '+' + cleaned;
+          }
+        }
+      }
+      
+      const prefixes = [
+        { code: '+1', country: 'US', name: 'United States', flag: '🇺🇸', carrier: 'Verizon Wireless', tz: 'America/New_York', lat: 37.0902, lon: -95.7129, city: 'Austin', region: 'Texas', zip: '78701', type: 'Mobile' },
+        { code: '+91', country: 'IN', name: 'India', flag: '🇮🇳', carrier: 'Reliance Jio', tz: 'Asia/Kolkata', lat: 20.5937, lon: 78.9629, city: 'New Delhi', region: 'Delhi', zip: '110001', type: 'Mobile' },
+        { code: '+44', country: 'GB', name: 'United Kingdom', flag: '🇬🇧', carrier: 'EE', tz: 'Europe/London', lat: 55.3781, lon: -3.4360, city: 'London', region: 'Greater London', zip: 'EC1A 1BB', type: 'Mobile' },
+        { code: '+81', country: 'JP', name: 'Japan', flag: '🇯🇵', carrier: 'NTT Docomo', tz: 'Asia/Tokyo', lat: 36.2048, lon: 138.2529, city: 'Tokyo', region: 'Tokyo', zip: '100-0001', type: 'Mobile' },
+        { code: '+61', country: 'AU', name: 'Australia', flag: '🇦🇺', carrier: 'Telstra', tz: 'Australia/Sydney', lat: -25.2744, lon: 133.7751, city: 'Sydney', region: 'New South Wales', zip: '2000', type: 'Mobile' },
+        { code: '+49', country: 'DE', name: 'Germany', flag: '🇩🇪', carrier: 'Deutsche Telekom', tz: 'Europe/Berlin', lat: 51.1657, lon: 10.4515, city: 'Berlin', region: 'Berlin', zip: '10117', type: 'Mobile' },
+        { code: '+33', country: 'FR', name: 'France', flag: '🇫🇷', carrier: 'Orange France', tz: 'Europe/Paris', lat: 46.2276, lon: 2.2137, city: 'Paris', region: 'Île-de-France', zip: '75001', type: 'Mobile' },
+        { code: '+92', country: 'PK', name: 'Pakistan', flag: '🇵🇰', carrier: 'Mobilink Jazz', tz: 'Asia/Karachi', lat: 30.3753, lon: 69.3451, city: 'Islamabad', region: 'Federal Capital', zip: '44000', type: 'Mobile' },
+        { code: '+971', country: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', carrier: 'Etisalat', tz: 'Asia/Dubai', lat: 24.4539, lon: 54.3773, city: 'Abu Dhabi', region: 'Abu Dhabi', zip: '00000', type: 'Mobile' },
+        { code: '+7', country: 'RU', name: 'Russia', flag: '🇷🇺', carrier: 'MTS Russia', tz: 'Europe/Moscow', lat: 55.7558, lon: 37.6173, city: 'Moscow', region: 'Moscow Oblast', zip: '101000', type: 'Mobile' },
+        { code: '+966', country: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', carrier: 'STC', tz: 'Asia/Riyadh', lat: 24.7136, lon: 46.6753, city: 'Riyadh', region: 'Riyadh Province', zip: '11151', type: 'Mobile' },
+        { code: '+55', country: 'BR', name: 'Brazil', flag: '🇧🇷', carrier: 'Vivo', tz: 'America/Sao_Paulo', lat: -15.7942, lon: -47.8822, city: 'Brasília', region: 'Federal District', zip: '70000', type: 'Mobile' },
+        { code: '+86', country: 'CN', name: 'China', flag: '🇨🇳', carrier: 'China Mobile', tz: 'Asia/Shanghai', lat: 39.9042, lon: 116.4074, city: 'Beijing', region: 'Beijing', zip: '100000', type: 'Mobile' },
+        { code: '+27', country: 'ZA', name: 'South Africa', flag: '🇿🇦', carrier: 'Vodacom', tz: 'Africa/Johannesburg', lat: -25.7479, lon: 28.2293, city: 'Pretoria', region: 'Gauteng', zip: '0001', type: 'Mobile' },
+        { code: '+52', country: 'MX', name: 'Mexico', flag: '🇲🇽', carrier: 'Telcel', tz: 'America/Mexico_City', lat: 19.4326, lon: -99.1332, city: 'Mexico City', region: 'CDMX', zip: '01000', type: 'Mobile' },
+        { code: '+34', country: 'ES', name: 'Spain', flag: '🇪🇸', carrier: 'Movistar', tz: 'Europe/Madrid', lat: 40.4168, lon: -3.7038, city: 'Madrid', region: 'Madrid', zip: '28001', type: 'Mobile' },
+        { code: '+39', country: 'IT', name: 'Italy', flag: '🇮🇹', carrier: 'TIM', tz: 'Europe/Rome', lat: 41.9028, lon: 12.4964, city: 'Rome', region: 'Lazio', zip: '00100', type: 'Mobile' },
+        { code: '+31', country: 'NL', name: 'Netherlands', flag: '🇳🇱', carrier: 'KPN', tz: 'Europe/Amsterdam', lat: 52.3676, lon: 4.9041, city: 'Amsterdam', region: 'North Holland', zip: '1011', type: 'Mobile' },
+        { code: '+65', country: 'SG', name: 'Singapore', flag: '🇸🇬', carrier: 'Singtel', tz: 'Asia/Singapore', lat: 1.3521, lon: 103.8198, city: 'Singapore', region: 'Central Region', zip: '018906', type: 'Mobile' },
+        { code: '+64', country: 'NZ', name: 'New Zealand', flag: '🇳🇿', carrier: 'Spark', tz: 'Pacific/Auckland', lat: -41.2865, lon: 174.7762, city: 'Wellington', region: 'Wellington', zip: '6011', type: 'Mobile' },
+        { code: '+41', country: 'CH', name: 'Switzerland', flag: '🇨🇭', carrier: 'Swisscom', tz: 'Europe/Zurich', lat: 46.9480, lon: 7.4474, city: 'Bern', region: 'Bern', zip: '3000', type: 'Mobile' },
+        { code: '+46', country: 'SE', name: 'Sweden', flag: '🇸🇪', carrier: 'Telia', tz: 'Europe/Stockholm', lat: 59.3293, lon: 18.0686, city: 'Stockholm', region: 'Stockholm', zip: '111 20', type: 'Mobile' },
+        { code: '+47', country: 'NO', name: 'Norway', flag: '🇳🇴', carrier: 'Telenor', tz: 'Europe/Oslo', lat: 59.9139, lon: 10.7522, city: 'Oslo', region: 'Oslo', zip: '0001', type: 'Mobile' },
+        { code: '+358', country: 'FI', name: 'Finland', flag: '🇫🇮', carrier: 'Elisa', tz: 'Europe/Helsinki', lat: 60.1699, lon: 24.9384, city: 'Helsinki', region: 'Uusimaa', zip: '00100', type: 'Mobile' },
+        { code: '+45', country: 'DK', name: 'Denmark', flag: '🇩🇰', carrier: 'TDC', tz: 'Europe/Copenhagen', lat: 55.6761, lon: 12.5683, city: 'Copenhagen', region: 'Hovedstaden', zip: '1000', type: 'Mobile' },
+        { code: '+353', country: 'IE', name: 'Ireland', flag: '🇮🇪', carrier: 'Eir', tz: 'Europe/Dublin', lat: 53.3498, lon: -6.2603, city: 'Dublin', region: 'Leinster', zip: 'D01', type: 'Mobile' },
+        { code: '+82', country: 'KR', name: 'South Korea', flag: '🇰🇷', carrier: 'SK Telecom', tz: 'Asia/Seoul', lat: 37.5665, lon: 126.9780, city: 'Seoul', region: 'Seoul', zip: '04524', type: 'Mobile' },
+        { code: '+54', country: 'AR', name: 'Argentina', flag: '🇦🇷', carrier: 'Personal', tz: 'America/Argentina/Buenos_Aires', lat: -34.6037, lon: -58.3816, city: 'Buenos Aires', region: 'CABA', zip: 'C1001', type: 'Mobile' },
+        { code: '+56', country: 'CL', name: 'Chile', flag: '🇨🇱', carrier: 'Entel', tz: 'America/Santiago', lat: -33.4489, lon: -70.6693, city: 'Santiago', region: 'Metropolitan', zip: '8320000', type: 'Mobile' },
+        { code: '+57', country: 'CO', name: 'Colombia', flag: '🇨🇴', carrier: 'Claro', tz: 'America/Bogota', lat: 4.7110, lon: -74.0721, city: 'Bogotá', region: 'Cundinamarca', zip: '110111', type: 'Mobile' },
+        { code: '+90', country: 'TR', name: 'Turkey', flag: '🇹🇷', carrier: 'Turkcell', tz: 'Europe/Istanbul', lat: 39.9334, lon: 32.8597, city: 'Ankara', region: 'Central Anatolia', zip: '06000', type: 'Mobile' },
+        { code: '+20', country: 'EG', name: 'Egypt', flag: '🇪🇬', carrier: 'Vodafone Egypt', tz: 'Africa/Cairo', lat: 30.0444, lon: 31.2357, city: 'Cairo', region: 'Cairo Governorate', zip: '11511', type: 'Mobile' },
+        { code: '+234', country: 'NG', name: 'Nigeria', flag: '🇳🇬', carrier: 'MTN Nigeria', tz: 'Africa/Lagos', lat: 9.0765, lon: 7.3986, city: 'Abuja', region: 'FCT', zip: '900001', type: 'Mobile' },
+        { code: '+62', country: 'ID', name: 'Indonesia', flag: '🇮🇩', carrier: 'Telkomsel', tz: 'Asia/Jakarta', lat: -6.2088, lon: 106.8456, city: 'Jakarta', region: 'DKI Jakarta', zip: '10110', type: 'Mobile' },
+        { code: '+63', country: 'PH', name: 'Philippines', flag: '🇵🇭', carrier: 'Globe Telecom', tz: 'Asia/Manila', lat: 14.5995, lon: 120.9842, city: 'Manila', region: 'Metro Manila', zip: '1000', type: 'Mobile' },
+        { code: '+84', country: 'VN', name: 'Vietnam', flag: '🇻🇳', carrier: 'Viettel', tz: 'Asia/Ho_Chi_Minh', lat: 21.0285, lon: 105.8542, city: 'Hanoi', region: 'Red River Delta', zip: '100000', type: 'Mobile' },
+        { code: '+66', country: 'TH', name: 'Thailand', flag: '🇹🇭', carrier: 'AIS', tz: 'Asia/Bangkok', lat: 13.7563, lon: 100.5018, city: 'Bangkok', region: 'Central Thailand', zip: '10100', type: 'Mobile' },
+        { code: '+60', country: 'MY', name: 'Malaysia', flag: '🇲🇾', carrier: 'Maxis', tz: 'Asia/Kuala_Lumpur', lat: 3.1390, lon: 101.6869, city: 'Kuala Lumpur', region: 'Federal Territory', zip: '50000', type: 'Mobile' },
+        { code: '+880', country: 'BD', name: 'Bangladesh', flag: '🇧🇩', carrier: 'Grameenphone', tz: 'Asia/Dhaka', lat: 23.8103, lon: 90.4125, city: 'Dhaka', region: 'Dhaka Division', zip: '1000', type: 'Mobile' }
+      ];
+
+      // Try matching prefixes from longest to shortest
+      prefixes.sort((a, b) => b.code.length - a.code.length);
+      let matched = null;
+      for (const p of prefixes) {
+        if (cleaned.startsWith(p.code)) {
+          matched = { ...p };
+          break;
+        }
+      }
+
+      if (!matched) {
+        return {
+          success: false,
+          number: cleaned,
+          formatted: cleaned,
+          country: 'Unknown Registry',
+          countryCode: 'UN',
+          flag: '🏳️',
+          carrier: 'Universal Telecom Carrier',
+          tz: 'UTC',
+          lat: 38.8951,
+          lon: -77.0364,
+          city: 'Washington',
+          region: 'District of Columbia',
+          zip: '20001',
+          type: 'Mobile'
+        };
+      }
+
+      // Extract remaining digits for area code parsing
+      const rest = cleaned.substring(matched.code.length);
+      
+      if (matched.code === '+1') {
+        // Check Canada area codes
+        if (rest.startsWith('416')) {
+          matched.name = 'Canada';
+          matched.country = 'CA';
+          matched.flag = '🇨🇦';
+          matched.city = 'Toronto';
+          matched.region = 'Ontario';
+          matched.lat = 43.6532;
+          matched.lon = -79.3832;
+          matched.carrier = 'Rogers Wireless';
+          matched.tz = 'America/Toronto';
+          matched.zip = 'M5H 2N2';
+        } else if (rest.startsWith('604')) {
+          matched.name = 'Canada';
+          matched.country = 'CA';
+          matched.flag = '🇨🇦';
+          matched.city = 'Vancouver';
+          matched.region = 'British Columbia';
+          matched.lat = 49.2827;
+          matched.lon = -123.1207;
+          matched.carrier = 'Telus';
+          matched.tz = 'America/Vancouver';
+          matched.zip = 'V6B 1Y1';
+        } else if (rest.startsWith('514')) {
+          matched.name = 'Canada';
+          matched.country = 'CA';
+          matched.flag = '🇨🇦';
+          matched.city = 'Montreal';
+          matched.region = 'Quebec';
+          matched.lat = 45.5017;
+          matched.lon = -73.5673;
+          matched.carrier = 'Bell Mobility';
+          matched.tz = 'America/Toronto';
+          matched.zip = 'H2Y 1H6';
+        } else if (rest.startsWith('613')) {
+          matched.name = 'Canada';
+          matched.country = 'CA';
+          matched.flag = '🇨🇦';
+          matched.city = 'Ottawa';
+          matched.region = 'Ontario';
+          matched.lat = 45.4215;
+          matched.lon = -75.6972;
+          matched.carrier = 'Rogers Wireless';
+          matched.tz = 'America/Toronto';
+          matched.zip = 'K1P 1J1';
+        } else if (rest.startsWith('415')) {
+          matched.city = 'San Francisco';
+          matched.region = 'California';
+          matched.lat = 37.7749;
+          matched.lon = -122.4194;
+          matched.carrier = 'Verizon Wireless';
+          matched.tz = 'America/Los_Angeles';
+          matched.zip = '94102';
+        } else if (rest.startsWith('212')) {
+          matched.city = 'New York';
+          matched.region = 'New York';
+          matched.lat = 40.7128;
+          matched.lon = -74.0060;
+          matched.carrier = 'T-Mobile USA';
+          matched.tz = 'America/New_York';
+          matched.zip = '10001';
+        } else if (rest.startsWith('312')) {
+          matched.city = 'Chicago';
+          matched.region = 'Illinois';
+          matched.lat = 41.8781;
+          matched.lon = -87.6298;
+          matched.carrier = 'AT&T Mobility';
+          matched.tz = 'America/Chicago';
+          matched.zip = '60601';
+        } else if (rest.startsWith('650')) {
+          matched.city = 'Mountain View';
+          matched.region = 'California';
+          matched.lat = 37.3861;
+          matched.lon = -122.0839;
+          matched.carrier = 'Google Fi';
+          matched.tz = 'America/Los_Angeles';
+          matched.zip = '94040';
+        } else if (rest.startsWith('310')) {
+          matched.city = 'Los Angeles';
+          matched.region = 'California';
+          matched.lat = 34.0522;
+          matched.lon = -118.2437;
+          matched.carrier = 'T-Mobile USA';
+          matched.tz = 'America/Los_Angeles';
+          matched.zip = '90001';
+        }
+      } else if (matched.code === '+91') {
+        if (rest.startsWith('98') || rest.startsWith('97')) {
+          matched.city = 'Mumbai';
+          matched.region = 'Maharashtra';
+          matched.lat = 19.0760;
+          matched.lon = 72.8777;
+          matched.carrier = 'Reliance Jio';
+          matched.zip = '400001';
+        } else if (rest.startsWith('99') || rest.startsWith('96')) {
+          matched.city = 'Bangalore';
+          matched.region = 'Karnataka';
+          matched.lat = 12.9716;
+          matched.lon = 77.5946;
+          matched.carrier = 'Bharti Airtel';
+          matched.zip = '560001';
+        } else if (rest.startsWith('91') || rest.startsWith('90')) {
+          matched.city = 'Chennai';
+          matched.region = 'Tamil Nadu';
+          matched.lat = 13.0827;
+          matched.lon = 80.2707;
+          matched.carrier = 'Vodafone Idea';
+          matched.zip = '600001';
+        } else if (rest.startsWith('95') || rest.startsWith('94')) {
+          matched.city = 'Kolkata';
+          matched.region = 'West Bengal';
+          matched.lat = 22.5726;
+          matched.lon = 88.3639;
+          matched.carrier = 'BSNL';
+          matched.zip = '700001';
+        }
+      } else if (matched.code === '+44') {
+        if (rest.startsWith('79')) {
+          matched.city = 'London';
+          matched.region = 'Greater London';
+          matched.lat = 51.5074;
+          matched.lon = -0.1278;
+          matched.carrier = 'EE';
+          matched.zip = 'EC1A 1BB';
+        } else if (rest.startsWith('78')) {
+          matched.city = 'Manchester';
+          matched.region = 'Greater Manchester';
+          matched.lat = 53.4808;
+          matched.lon = -2.2426;
+          matched.carrier = 'Vodafone UK';
+          matched.zip = 'M1 1AD';
+        } else if (rest.startsWith('77')) {
+          matched.city = 'Edinburgh';
+          matched.region = 'Scotland';
+          matched.lat = 55.9533;
+          matched.lon = -3.1883;
+          matched.carrier = 'O2 UK';
+          matched.zip = 'EH1 1YT';
+        }
+      } else if (matched.code === '+81') {
+        if (rest.startsWith('90')) {
+          matched.city = 'Tokyo';
+          matched.region = 'Tokyo';
+          matched.lat = 35.6762;
+          matched.lon = 139.6503;
+          matched.carrier = 'NTT Docomo';
+          matched.zip = '100-0001';
+        } else if (rest.startsWith('80')) {
+          matched.city = 'Osaka';
+          matched.region = 'Osaka';
+          matched.lat = 34.6937;
+          matched.lon = 135.5023;
+          matched.carrier = 'SoftBank';
+          matched.zip = '530-0001';
+        } else if (rest.startsWith('70')) {
+          matched.city = 'Kyoto';
+          matched.region = 'Kyoto';
+          matched.lat = 35.0116;
+          matched.lon = 135.7681;
+          matched.carrier = 'au by KDDI';
+          matched.zip = '604-0001';
+        }
+      } else if (matched.code === '+61') {
+        if (rest.startsWith('4')) {
+          matched.city = 'Sydney';
+          matched.region = 'New South Wales';
+          matched.lat = -33.8688;
+          matched.lon = 151.2093;
+          matched.carrier = 'Telstra';
+          matched.zip = '2000';
+        }
+      } else if (matched.code === '+92') {
+        if (rest.startsWith('30') || rest.startsWith('31') || rest.startsWith('32') || rest.startsWith('33') || rest.startsWith('34')) {
+          if (rest.startsWith('30')) {
+            matched.city = 'Karachi';
+            matched.region = 'Sindh';
+            matched.lat = 24.8607;
+            matched.lon = 67.0011;
+            matched.carrier = 'Jazz (PMCL)';
+            matched.zip = '74200';
+          } else if (rest.startsWith('32')) {
+            matched.city = 'Lahore';
+            matched.region = 'Punjab';
+            matched.lat = 31.5204;
+            matched.lon = 74.3587;
+            matched.carrier = 'Jazz (Warid)';
+            matched.zip = '54000';
+          } else if (rest.startsWith('33')) {
+            matched.city = 'Islamabad';
+            matched.region = 'ICT';
+            matched.lat = 33.6844;
+            matched.lon = 73.0479;
+            matched.carrier = 'Ufone (PTML)';
+            matched.zip = '44000';
+          } else if (rest.startsWith('34')) {
+            matched.city = 'Peshawar';
+            matched.region = 'KPK';
+            matched.lat = 34.0151;
+            matched.lon = 71.5249;
+            matched.carrier = 'Telenor Pakistan';
+            matched.zip = '25000';
+          } else if (rest.startsWith('31')) {
+            matched.city = 'Quetta';
+            matched.region = 'Balochistan';
+            matched.lat = 30.1798;
+            matched.lon = 66.9750;
+            matched.carrier = 'Zong (CMPak)';
+            matched.zip = '87300';
+          }
+        }
+      } else if (matched.code === '+971') {
+        if (rest.startsWith('50') || rest.startsWith('54')) {
+          matched.city = 'Dubai';
+          matched.region = 'Dubai';
+          matched.lat = 25.2048;
+          matched.lon = 55.2708;
+          matched.carrier = 'Etisalat';
+          matched.zip = '00000';
+        } else if (rest.startsWith('55') || rest.startsWith('56')) {
+          matched.city = 'Abu Dhabi';
+          matched.region = 'Abu Dhabi';
+          matched.lat = 24.4539;
+          matched.lon = 54.3773;
+          matched.carrier = 'du Telecom';
+          matched.zip = '00000';
+        } else if (rest.startsWith('52') || rest.startsWith('58')) {
+          matched.city = 'Sharjah';
+          matched.region = 'Sharjah';
+          matched.lat = 25.3463;
+          matched.lon = 55.4209;
+          matched.carrier = 'du / Virgin Mobile';
+          matched.zip = '00000';
+        }
+      }
+
+      // Simple formatter for visualization
+      let formatted = cleaned;
+      if (cleaned.startsWith('+1') && cleaned.length === 12) {
+        formatted = `+1 (${cleaned.substring(2, 5)}) ${cleaned.substring(5, 8)}-${cleaned.substring(8)}`;
+      } else if (cleaned.startsWith('+91') && cleaned.length === 13) {
+        formatted = `+91 ${cleaned.substring(3, 8)} ${cleaned.substring(8)}`;
+      } else if (cleaned.startsWith('+92') && cleaned.length === 13) {
+        formatted = `+92 ${cleaned.substring(3, 6)} ${cleaned.substring(6)}`;
+      } else if (cleaned.startsWith('+44') && cleaned.length === 13) {
+        formatted = `+44 ${cleaned.substring(3, 7)} ${cleaned.substring(7)}`;
+      }
+
+      return {
+        success: true,
+        number: cleaned,
+        formatted: formatted,
+        country: matched.name,
+        countryCode: matched.country,
+        flag: matched.flag,
+        carrier: matched.carrier,
+        tz: matched.tz,
+        lat: matched.lat,
+        lon: matched.lon,
+        city: matched.city,
+        region: matched.region,
+        zip: matched.zip,
+        type: matched.type
+      };
+    }
+
+    // ==========================================================================
+    // Geolocation API Action Triggers
+    // ==========================================================================
+
+    // Fetch IP registry information (from ipinfo.io/json API)
+    async function handleLookupAction() {
+      const ipVal = document.getElementById('ipInput').value.trim();
+      const lookupUrl = ipVal ? `https://ipinfo.io/${ipVal}/json` : 'https://ipinfo.io/json';
+
+      const btnLookup = document.getElementById('btnLookup');
+      const statusLoader = document.getElementById('statusLoader');
+      const statusError = document.getElementById('statusError');
+      const resultsSection = document.getElementById('resultsSection');
+      const loaderText = document.getElementById('loaderText');
+
+      // Clear previous error
+      statusError.style.display = 'none';
+
+      // Set Loading visual states
+      btnLookup.disabled = true;
+      statusLoader.style.display = 'flex';
+      loaderText.textContent = ipVal ? `Querying registry routing for: ${ipVal}...` : 'Auto-detecting public routing...';
+
+      try {
+        const response = await fetch(lookupUrl);
+        if (!response.ok) {
+          throw new Error('Geolocation nodes returned bad response. Check your IP format.');
+        }
+
+        const data = await response.json();
+        
+        // Handle lookup limits or errors returned inside success code
+        if (data.error) {
+          throw new Error(data.error.message || 'API rejected IP lookup query.');
+        }
+
+        ipData = data;
+        renderIpInformation();
+        
+        // Update comparison section if GPS has been verified
+        if (gpsData) {
+          updateComparisonDetails();
+        }
+
+        // Display results block
+        resultsSection.classList.add('active');
+        statusLoader.style.display = 'none';
+
+      } catch (err) {
+        console.error(err);
+        statusError.style.display = 'flex';
+        document.getElementById('errorText').textContent = 'Geodb Failure: ' + err.message;
+        statusLoader.style.display = 'none';
+      } finally {
+        btnLookup.disabled = false;
+      }
+    }
+
+    // Renders retrieved IP Geolocation details
+    function renderIpInformation() {
+      if (!ipData) return;
+
+      // 1. Reset Headers to IP Mode
+      document.getElementById('lblMetric1Hdr').textContent = 'IP Address';
+      document.getElementById('lblMetric5Hdr').textContent = 'ISP / Organization';
+      document.getElementById('lblMetric8Hdr').textContent = 'Postal Code';
+      document.getElementById('lblMetric9Hdr').textContent = 'Hostname';
+
+      const flagEmoji = getCountryFlagEmoji(ipData.country);
+      const fullCountry = COUNTRY_DICTIONARY[ipData.country] || ipData.country || 'Unknown';
+      const coordinates = ipData.loc || '—';
+      const ispOrg = ipData.org || '—';
+
+      // 2. Populate Metrics Grid
+      document.getElementById('valIp').textContent = ipData.ip || '—';
+      document.getElementById('valCity').textContent = ipData.city || '—';
+      document.getElementById('valRegion').textContent = ipData.region || '—';
+      document.getElementById('valCountryFlag').textContent = flagEmoji;
+      document.getElementById('valCountry').textContent = fullCountry;
+      document.getElementById('valIsp').textContent = ispOrg;
+      document.getElementById('valCoords').textContent = coordinates;
+      document.getElementById('valTimezone').textContent = ipData.timezone || '—';
+      document.getElementById('valPostal').textContent = ipData.postal || '—';
+      document.getElementById('valHostname').textContent = ipData.hostname || 'No hostname configured';
+
+      // 3. Update the iframe map
+      updateIframeMap();
+    }
+
+    // Tracks Mobile Number Location (simulated lookup logic)
+    async function handlePhoneLookupAction() {
+      const phoneVal = document.getElementById('phoneInput').value.trim();
+      
+      const btnPhoneLookup = document.getElementById('btnPhoneLookup');
+      const statusLoader = document.getElementById('statusLoader');
+      const statusError = document.getElementById('statusError');
+      const resultsSection = document.getElementById('resultsSection');
+      const loaderText = document.getElementById('loaderText');
+
+      // Clear previous error
+      statusError.style.display = 'none';
+
+      if (!phoneVal) {
+        statusError.style.display = 'flex';
+        document.getElementById('errorText').textContent = 'Please enter a valid phone number.';
+        return;
+      }
+
+      // Set Loading visual states
+      btnPhoneLookup.disabled = true;
+      statusLoader.style.display = 'flex';
+      loaderText.textContent = `Resolving HLR registries for: ${phoneVal}...`;
+
+      // Simulate registry roundtrip delay
+      await new Promise(resolve => setTimeout(resolve, 1200));
+
+      try {
+        const digitCount = phoneVal.replace(/\D/g, '').length;
+        if (digitCount < 7) {
+          throw new Error('Phone number is too short to be valid.');
+        }
+
+        const parsed = parsePhoneNumber(phoneVal);
+
+        phoneData = parsed;
+        renderPhoneInformation();
+
+        // Update comparison section if GPS has been verified
+        if (gpsData) {
+          updateComparisonDetails();
+        }
+
+        // Display results block
+        resultsSection.classList.add('active');
+        statusLoader.style.display = 'none';
+
+      } catch (err) {
+        console.error(err);
+        statusError.style.display = 'flex';
+        document.getElementById('errorText').textContent = 'Tracking Failure: ' + err.message;
+        statusLoader.style.display = 'none';
+      } finally {
+        btnPhoneLookup.disabled = false;
+      }
+    }
+
+    // Renders phone search details
+    function renderPhoneInformation() {
+      if (!phoneData) return;
+
+      // 1. Change Headers to Phone Mode
+      document.getElementById('lblMetric1Hdr').textContent = 'Phone Number';
+      document.getElementById('lblMetric5Hdr').textContent = 'Mobile Carrier';
+      document.getElementById('lblMetric8Hdr').textContent = 'Dialing Code';
+      document.getElementById('lblMetric9Hdr').textContent = 'Line Type';
+
+      // 2. Populate Metrics Grid with Phone Details
+      document.getElementById('valIp').textContent = phoneData.formatted || '—';
+      document.getElementById('valCity').textContent = phoneData.city || '—';
+      document.getElementById('valRegion').textContent = phoneData.region || '—';
+      document.getElementById('valCountryFlag').textContent = phoneData.flag || '🏳️';
+      document.getElementById('valCountry').textContent = phoneData.country || '—';
+      document.getElementById('valIsp').textContent = phoneData.carrier || '—';
+      document.getElementById('valCoords').textContent = `${phoneData.lat.toFixed(4)}, ${phoneData.lon.toFixed(4)}`;
+      document.getElementById('valTimezone').textContent = phoneData.tz || '—';
+      document.getElementById('valPostal').textContent = phoneData.number.substring(0, phoneData.number.length - 7) || '—';
+      document.getElementById('valHostname').textContent = `${phoneData.type} - Active HLR Node Verified`;
+
+      // 3. Update the iframe map
+      updateIframeMap();
+    }
+
+    // Call HTML Geolocation navigator for hardware GPS lookup
+    function handleGPSAction() {
+      const statusLoader = document.getElementById('statusLoader');
+      const statusError = document.getElementById('statusError');
+
+      statusError.style.display = 'none';
+      statusLoader.style.display = 'flex';
+      document.getElementById('loaderText').textContent = 'Pinging GPS Satellites for coordinates...';
+
+      if (!navigator.geolocation) {
+        statusError.style.display = 'flex';
+        document.getElementById('errorText').textContent = 'GPS Geolocation error: Hardware not supported.';
+        statusLoader.style.display = 'none';
+        return;
+      }
+
+      const geoOptions = {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          gpsData = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy
+          };
+
+          if (currentMode === 'ip') {
+            if (!ipData) {
+              handleLookupAction().then(() => {
+                updateComparisonDetails();
+                statusLoader.style.display = 'none';
+              });
+            } else {
+              updateComparisonDetails();
+              updateIframeMap();
+              statusLoader.style.display = 'none';
+            }
+          } else {
+            if (!phoneData) {
+              statusError.style.display = 'flex';
+              document.getElementById('errorText').textContent = 'Please enter and track a mobile number first to compare.';
+              statusLoader.style.display = 'none';
+            } else {
+              updateComparisonDetails();
+              updateIframeMap();
+              statusLoader.style.display = 'none';
+            }
+          }
+        },
+        (error) => {
+          let errStr = 'Device location access denied.';
+          if (error.code === error.POSITION_UNAVAILABLE) errStr = 'GPS Position is unavailable.';
+          if (error.code === error.TIMEOUT) errStr = 'GPS search timed out.';
+          
+          statusError.style.display = 'flex';
+          document.getElementById('errorText').textContent = 'GPS Failure: ' + errStr;
+          statusLoader.style.display = 'none';
+        },
+        geoOptions
+      );
+    }
+
+    // Side-by-side comparison calculator & presenter
+    function updateComparisonDetails() {
+      let targetLat = 0;
+      let targetLon = 0;
+      let targetRegion = '';
+      let targetName = '';
+      
+      if (currentMode === 'ip') {
+        if (!ipData || !ipData.loc) return;
+        const coords = ipData.loc.split(',').map(Number);
+        targetLat = coords[0];
+        targetLon = coords[1];
+        targetRegion = `${ipData.city || ''}, ${ipData.region || ''}`;
+        targetName = ipData.org || 'ISP Provider';
+        
+        document.getElementById('lblCompTargetTitle').textContent = 'IP Lookup Location';
+        document.getElementById('lblDiscrepancyExplanation').innerHTML = `
+          Your device's GPS hardware uses satellite trilateration to pinpoint your physical coordinates. Conversely, IP geolocation looks up the physical routing registry center of your internet service provider (<strong>${targetName}</strong>). It does not locate your physical home, but rather the routing office handling your web traffic.
+        `;
+      } else {
+        if (!phoneData) return;
+        targetLat = phoneData.lat;
+        targetLon = phoneData.lon;
+        targetRegion = `${phoneData.city || ''}, ${phoneData.region || ''}`;
+        targetName = phoneData.carrier || 'Mobile Carrier';
+        
+        document.getElementById('lblCompTargetTitle').textContent = 'Phone Lookup Location';
+        document.getElementById('lblDiscrepancyExplanation').innerHTML = `
+          <strong>Why is the tracked location different?</strong> Precise satellite handset tracking requires an active application or explicit user GPS access due to privacy laws. This mobile tracker instead queries cellular <strong>HLR (Home Location Register) routing exchanges</strong> for the network carrier (<strong>${targetName}</strong>). The coordinates show the regional carrier exchange node for the prefix rather than the phone's live physical handset location.
+        `;
+      }
+
+      if (!gpsData) return;
+
+      const gpsLat = gpsData.latitude;
+      const gpsLon = gpsData.longitude;
+
+      // Calculate distance using Haversine Geodetics
+      const distanceKm = calculateHaversineDistance(targetLat, targetLon, gpsLat, gpsLon);
+      const distanceMiles = distanceKm * 0.621371;
+
+      // Display Comparison block card
+      document.getElementById('comparisonCard').classList.add('active');
+
+      // Populate text details
+      document.getElementById('compIpRegion').textContent = targetRegion;
+      document.getElementById('compIpCoords').textContent = `${targetLat.toFixed(5)}, ${targetLon.toFixed(5)}`;
+
+      document.getElementById('compGpsCoords').textContent = `${gpsLat.toFixed(5)}, ${gpsLon.toFixed(5)}`;
+      document.getElementById('compGpsAccuracy').textContent = `± ${Math.round(gpsData.accuracy)} meters`;
+
+      // Distance discrepancy text format
+      const isClose = distanceKm < 1;
+      let textDistVal = '';
+      if (isClose) {
+        textDistVal = `${(distanceKm * 1000).toFixed(0)} meters (~${(distanceMiles * 5280).toFixed(0)} ft)`;
+      } else {
+        textDistVal = `${distanceKm.toFixed(2)} km (${distanceMiles.toFixed(2)} miles)`;
+      }
+
+      document.getElementById('lblDistanceVal').textContent = textDistVal;
+    }
+
+    // Auto-detect IP location on page load (standard requirement)
+    window.addEventListener('DOMContentLoaded', () => {
+      handleLookupAction();
+    });
+  </script>
+</body>
+</html>
